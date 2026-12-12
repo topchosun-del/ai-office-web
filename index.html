@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#FEE500" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)" />
+  <title>AI 비서실 · 대시보드</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="banner" id="config-banner" role="alert" hidden>
+    <p class="banner__title">config.js에 값 두 개를 넣어 주세요</p>
+    <p class="banner__body" id="config-missing"></p>
+  </div>
+
+  <section class="login" id="login-screen" hidden>
+    <div class="login__card">
+      <span class="brand brand--lg" aria-hidden="true">AI</span>
+      <h1 class="login__title">AI 비서실</h1>
+      <p class="login__desc">
+        대표님 Google 계정으로 로그인하면 지시를 넣고,
+        메타 뮤즈와 피클이 번갈아 답하는 자동 회의를 열 수 있어요.
+      </p>
+      <div class="login__button" id="gsi-button"></div>
+      <p class="login__hint" id="login-hint">대표님 계정으로만 들어올 수 있어요.</p>
+      <ul class="config-check" id="config-check">
+        <li data-key="RELAY_URL"><span class="config-check__name">릴레이 주소</span><code>RELAY_URL</code><span class="config-check__state"></span></li>
+        <li data-key="GOOGLE_CLIENT_ID"><span class="config-check__name">Google 클라이언트 ID</span><code>GOOGLE_CLIENT_ID</code><span class="config-check__state"></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="app" id="app-screen" hidden>
+    <header class="app__header">
+      <div class="app__brand">
+        <span class="brand" aria-hidden="true">AI</span>
+        <span class="app__title">AI 비서실</span>
+      </div>
+      <div class="app__who">
+        <span class="app__email" id="who-email"></span>
+        <button type="button" class="btn btn--ghost" id="logout-btn">로그아웃</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="AI 비서실 화면">
+      <button type="button" class="tab is-active" id="tab-btn-office" role="tab"
+              aria-selected="true" aria-controls="tab-office" data-tab="office">비서실 지시</button>
+      <button type="button" class="tab" id="tab-btn-room" role="tab"
+              aria-selected="false" aria-controls="tab-room" data-tab="room">에이전트 채팅방</button>
+    </nav>
+
+    <main class="panels">
+      <section class="panel" id="tab-office" role="tabpanel" aria-labelledby="tab-btn-office">
+        <div class="thread" id="office-thread" role="log" aria-label="비서실 지시 대화"></div>
+
+        <form class="composer" id="office-form" autocomplete="off">
+          <div class="composer__top">
+            <label class="field">
+              <span class="field__label">대상</span>
+              <select class="select" id="target-select">
+                <option value="muse">뮤즈</option>
+                <option value="pickle">피클</option>
+              </select>
+            </label>
+            <div class="segmented" id="mode-toggle" role="group" aria-label="질문 방식">
+              <button type="button" class="segmented__btn" data-mode="single">1회 질문</button>
+              <button type="button" class="segmented__btn is-active" data-mode="meeting">자동 회의</button>
+            </div>
+          </div>
+
+          <div class="pills" id="turns-pills" role="group" aria-label="회의 턴 수">
+            <button type="button" class="pill" data-turns="4">4턴</button>
+            <button type="button" class="pill" data-turns="6">6턴</button>
+            <button type="button" class="pill" data-turns="8">8턴</button>
+          </div>
+
+          <div class="composer__input">
+            <label class="sr-only" for="office-input">질문</label>
+            <textarea class="input" id="office-input" rows="2" maxlength="8000"
+                      placeholder="뮤즈에게 물어볼 질문을 적어 주세요"></textarea>
+            <button type="submit" class="btn btn--send" id="office-send">보내기</button>
+          </div>
+
+          <p class="status" id="office-status" role="status">자동 회의 4턴 — 뮤즈와 피클이 번갈아 답해요.</p>
+        </form>
+      </section>
+
+      <section class="panel" id="tab-room" role="tabpanel" aria-labelledby="tab-btn-room" hidden>
+        <p class="room-note">
+          <strong>정리·되돌리기는 회의에서만</strong> 할 수 있어요. 이 화면은 발송된 대화를 28초마다 새로 고쳐 보여 줘요.
+        </p>
+        <div class="thread" id="room-thread" role="log" aria-label="에이전트 채팅방"></div>
+        <p class="room-sync" id="room-sync"></p>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <noscript>
+    <p class="noscript">이 대시보드는 JavaScript가 필요해요. 브라우저에서 JavaScript를 켜 주세요.</p>
+  </noscript>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
